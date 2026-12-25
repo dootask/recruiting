@@ -4,6 +4,10 @@ services:
     restart: unless-stopped
     environment:
       - TZ=${TIMEZONE:-PRC}
+      - PORT=3000
+      - DATA_DIR=/app/data
+      - STATIC_DIR=/app/public
+      - DOOTASK_SERVER=http://nginx
       - RECRUITING_ADMINS=${RECRUITING_ADMINS}
       - RECRUITING_SKIP_SEED=${RECRUITING_SKIP_SEED:-false}
       - RECRUITING_VERSION=${APP_VERSION}

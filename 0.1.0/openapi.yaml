@@ -328,10 +328,35 @@ paths:
         "200":
           description: 招聘分析数据
 
+  /apps/recruiting/api/exports:
+    post:
+      operationId: create-export-link
+      summary: 提交前端 SheetJS 生成的双工作表 Excel（.xlsx）Base64 换取 60 秒一次性下载短链
+      tags: [analytics]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [filename, contentBase64]
+              properties:
+                filename:
+                  type: string
+                contentBase64:
+                  type: string
+                count:
+                  type: integer
+                mime:
+                  type: string
+      responses:
+        "200":
+          description: 60 秒一次性短链下载 URL 与文件名
+
   /apps/recruiting/api/analytics/export:
     post:
       operationId: export-analytics
-      summary: 生成招聘台账与漏斗汇总真 Excel（.xlsx）短链下载
+      summary: 生成招聘台账短链下载（支持提交 Base64 .xlsx 或服务端导出 CSV）
       tags: [analytics]
       parameters:
         - name: format
@@ -341,4 +366,4 @@ paths:
             enum: [xlsx, csv]
       responses:
         "200":
-          description: 短时下载链接与文件名
+          description: 60 秒一次性短链下载链接与文件名
