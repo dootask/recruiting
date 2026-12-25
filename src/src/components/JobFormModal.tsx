@@ -407,7 +407,7 @@ export function JobFormModal({
             </div>
 
             {/* 公开投递页 Slug */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 items-center">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 items-end">
               <div className="space-y-1">
                 <label className="text-xs font-medium text-[var(--text-2)]">
                   公开页 Slug（留空自动生成）
@@ -419,12 +419,12 @@ export function JobFormModal({
                   className="rc-input font-mono text-xs"
                 />
               </div>
-              <label className="mt-4 flex cursor-pointer items-center gap-2 text-xs text-[var(--text)]">
+              <label className="flex h-10 md:h-8 cursor-pointer items-center gap-2 text-xs text-[var(--text)]">
                 <input
                   type="checkbox"
                   checked={publicEnabled}
                   onChange={(e) => setPublicEnabled(e.target.checked)}
-                  className="h-4 w-4 accent-[var(--brand)]"
+                  className="h-4 w-4 shrink-0 accent-[var(--brand)]"
                 />
                 <span>允许在免登录公开招聘门户展示与投递</span>
               </label>

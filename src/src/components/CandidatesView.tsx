@@ -167,6 +167,50 @@ export function CandidatesView({
     }
   }
 
+  const handleCardDragStart = (
+    e: React.DragEvent<HTMLDivElement>,
+    candidateId: string,
+  ) => {
+    setDraggingId(candidateId)
+    const sourceEl = e.currentTarget
+    const rect = sourceEl.getBoundingClientRect()
+
+    const wrapper = document.createElement('div')
+    wrapper.style.position = 'fixed'
+    wrapper.style.top = '-9999px'
+    wrapper.style.left = '-9999px'
+    wrapper.style.width = `${rect.width}px`
+    wrapper.style.background = 'transparent'
+    wrapper.style.padding = '0'
+    wrapper.style.margin = '0'
+    wrapper.style.pointerEvents = 'none'
+
+    const ghost = sourceEl.cloneNode(true) as HTMLElement
+    ghost.style.width = `${rect.width}px`
+    ghost.style.boxSizing = 'border-box'
+    ghost.style.borderRadius = '12px'
+    ghost.style.overflow = 'hidden'
+    ghost.style.background = 'var(--block)'
+    ghost.style.margin = '0'
+    ghost.style.opacity = '1'
+    ghost.style.boxShadow = 'none'
+    wrapper.appendChild(ghost)
+    document.body.appendChild(wrapper)
+
+    const offsetX = Math.max(0, Math.min(rect.width, e.clientX - rect.left))
+    const offsetY = Math.max(0, Math.min(rect.height, e.clientY - rect.top))
+    try {
+      e.dataTransfer.effectAllowed = 'move'
+      e.dataTransfer.setData('text/plain', candidateId)
+      e.dataTransfer.setDragImage(wrapper, offsetX, offsetY)
+    } catch {
+      // ignore if drag image API is unavailable
+    }
+    window.requestAnimationFrame(() => {
+      wrapper.remove()
+    })
+  }
+
   const handleDropToStage = async (targetStage: CandidateStage) => {
     setDragOverStage(null)
     if (!draggingId) return
@@ -361,7 +405,7 @@ export function CandidatesView({
       </div>
 
       {/* 主体内容区 */}
-      <div className="rc-safe-bottom flex-1 overflow-y-auto px-4 md:px-6">
+      <div className="rc-safe-bottom flex-1 overflow-y-auto px-4 pt-0.5 md:px-6">
         {loading && candidates.length === 0 ? (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-6">
             {ACTIVE_STAGES.map((st) => (
@@ -385,8 +429,13 @@ export function CandidatesView({
                       e.preventDefault()
                       if (dragOverStage !== stage) setDragOverStage(stage)
                     }}
-                    onDragLeave={() => {
-                      if (dragOverStage === stage) setDragOverStage(null)
+                    onDragLeave={(e) => {
+                      if (
+                        !e.currentTarget.contains(e.relatedTarget as Node | null) &&
+                        dragOverStage === stage
+                      ) {
+                        setDragOverStage(null)
+                      }
                     }}
                     onDrop={(e) => {
                       e.preventDefault()
@@ -394,7 +443,7 @@ export function CandidatesView({
                     }}
                     className={`flex min-h-[360px] flex-col rounded-2xl p-2.5 transition-colors ${
                       isOver
-                        ? 'bg-[var(--primary-soft)] ring-1 ring-[var(--brand)]'
+                        ? 'bg-[var(--primary-soft)] ring-1 ring-inset ring-[var(--brand)]'
                         : 'bg-[var(--fill-subtle)]'
                     }`}
                   >
@@ -424,13 +473,15 @@ export function CandidatesView({
                             <div
                               key={c.id}
                               draggable
-                              onDragStart={() => setDraggingId(c.id)}
+                              onDragStart={(e) => handleCardDragStart(e, c.id)}
                               onDragEnd={() => {
                                 setDraggingId(null)
                                 setDragOverStage(null)
                               }}
                               onClick={() => onSelectCandidate(c.id)}
-                              className="group cursor-pointer rounded-xl bg-[var(--block)] p-3 space-y-2 transition rc-hover-block"
+                              className={`group cursor-pointer rounded-xl bg-[var(--block)] p-3 space-y-2 transition rc-hover-block ${
+                                draggingId === c.id ? 'opacity-45' : ''
+                              }`}
                             >
                               <div className="flex items-start justify-between gap-1.5">
                                 <div className="min-w-0">

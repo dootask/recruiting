@@ -311,7 +311,7 @@ function RecruitingAppPage() {
       </header>
 
       {/* 移动端 <768px 一级 Tab 横排分段胶囊轨（外层透明无边框） */}
-      <div className="bg-transparent px-4 pb-2 md:hidden">
+      <div className="bg-transparent px-4 pb-1.5 md:hidden">
         <div className="flex items-center gap-0.5 rounded-xl border border-border/40 bg-muted/80 p-0.5">
           {tabs.map((item) => {
             const active = tab === item.id
@@ -340,7 +340,7 @@ function RecruitingAppPage() {
       </div>
 
       {/* 一级视图切换区 */}
-      <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <main className="flex min-h-0 flex-1 flex-col overflow-hidden pt-4">
         {tab === 'candidates' && (
           <CandidatesView
             candidates={candidates}

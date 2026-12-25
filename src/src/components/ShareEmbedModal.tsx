@@ -81,10 +81,7 @@ export function ShareEmbedModal({ target, onClose }: ShareEmbedModalProps) {
   }, [cachedTarget, origin, hideHeader, embedTheme, embedLang])
 
   useEffect(() => {
-    if (!publicUrl || !target) {
-      setQrDataUrl('')
-      return
-    }
+    if (!publicUrl) return
     let cancelled = false
     QRCode.toDataURL(publicUrl, {
       width: 220,
@@ -100,7 +97,7 @@ export function ShareEmbedModal({ target, onClose }: ShareEmbedModalProps) {
     return () => {
       cancelled = true
     }
-  }, [publicUrl, target])
+  }, [publicUrl])
 
   if (!rendered || !cachedTarget) return null
 
