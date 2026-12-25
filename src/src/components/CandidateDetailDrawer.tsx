@@ -116,7 +116,7 @@ export function CandidateDetailDrawer({
     useState<EvaluationRecommendation>('recommend')
   const [evComment, setEvComment] = useState('')
 
-  useBackLayer(Boolean(pdfPreviewUrl), () => setPdfPreviewUrl(null))
+  useBackLayer(open && Boolean(pdfPreviewUrl), () => setPdfPreviewUrl(null))
   useBackLayer(open && !pdfPreviewUrl, onClose)
 
   useEffect(() => {
@@ -139,14 +139,20 @@ export function CandidateDetailDrawer({
   }, [])
 
   useEffect(() => {
-    if (!candidateId) {
-      setPdfPreviewUrl(null)
-      setShowInterviewForm(false)
-      setShowEvalForm(false)
-      return
-    }
+    if (!candidateId) return
+    setPdfPreviewUrl(null)
+    setShowInterviewForm(false)
+    setShowEvalForm(false)
     void loadDetail(candidateId)
   }, [candidateId, loadDetail])
+
+  // 退出动画期间冻结子面板状态，待抽屉彻底卸载后再重置，避免 240ms 滑出中途塌陷抖动
+  useEffect(() => {
+    if (rendered) return
+    setPdfPreviewUrl(null)
+    setShowInterviewForm(false)
+    setShowEvalForm(false)
+  }, [rendered])
 
   if (!rendered) return null
 
