@@ -1,0 +1,19 @@
+name:
+  en: Recruiting & Hiring
+  zh: 轻量招聘与面试看板
+description:
+  en: Lightweight ATS and interview board for DooTask with public career portal, iframe embedding, candidate Kanban, structured interview scorecards, secure resume preview, and Excel funnel reports.
+  zh: 面向 DooTask 的轻量招聘与面试看板，提供职位发布与免登公开投递门户（支持官网 iframe 嵌入）、候选人阶段看板、面试官任务派发与结构化面评、简历加密短链预览及漏斗 Excel 报表。
+author: kuaifan
+website: https://www.dootask.com/
+github: https://github.com/dootask/recruiting
+tags:
+  - 招聘
+  - 面试
+  - 候选人
+  - HR
+  - recruiting
+  - ats
+categories:
+  - hr
+  - productivity
