@@ -1,5 +1,5 @@
 ///|
-pub const APP_VERSION : String = "0.1.2"
+pub const APP_VERSION : String = "0.1.3"
 
 ///|
 pub const DEFAULT_BOT_NAME : String = "招聘助手"

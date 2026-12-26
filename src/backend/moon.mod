@@ -1,6 +1,6 @@
 name = "dootask/recruiting_server"
 
-version = "0.1.2"
+version = "0.1.3"
 
 description = "MoonBit 1.0 Native backend server for DooTask Recruiting"
 
