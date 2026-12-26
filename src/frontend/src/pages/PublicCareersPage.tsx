@@ -197,7 +197,7 @@ export function PublicCareersPage() {
               <a
                 key={job.slug}
                 href={`/apps/recruiting/j/${encodeURIComponent(job.slug)}${forwardedQuery}`}
-                className="block rounded-2xl bg-[var(--block)] p-5 transition rc-hover-block"
+                className="block rounded-2xl bg-[var(--block)] p-5 transition rc-card-hover"
               >
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div className="min-w-0 space-y-2">

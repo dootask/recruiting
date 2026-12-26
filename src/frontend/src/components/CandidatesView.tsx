@@ -479,7 +479,7 @@ export function CandidatesView({
                                 setDragOverStage(null)
                               }}
                               onClick={() => onSelectCandidate(c.id)}
-                              className={`group cursor-pointer rounded-xl bg-[var(--block)] p-3 space-y-2 transition rc-hover-block ${
+                              className={`group cursor-pointer rounded-xl bg-[var(--block)] p-3 space-y-2 transition rc-card-hover ${
                                 draggingId === c.id ? 'opacity-45' : ''
                               }`}
                             >
