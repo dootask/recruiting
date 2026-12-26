@@ -1,12 +1,22 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Toaster } from 'sonner'
 import { DooTaskProvider, useDooTask } from '@/lib/dootask'
 import { LocaleProvider } from '@/lib/i18n'
-import { PublicCareersPage } from '@/pages/PublicCareersPage'
-import { PublicJobApplyPage } from '@/pages/PublicJobApplyPage'
 import { RecruitingWorkbench } from '@/pages/RecruitingWorkbench'
 import '@/styles.css'
+
+const PublicCareersPage = lazy(() =>
+  import('@/pages/PublicCareersPage').then((m) => ({
+    default: m.PublicCareersPage,
+  })),
+)
+
+const PublicJobApplyPage = lazy(() =>
+  import('@/pages/PublicJobApplyPage').then((m) => ({
+    default: m.PublicJobApplyPage,
+  })),
+)
 
 type ResolvedRoute =
   | { kind: 'workbench' }
@@ -43,6 +53,18 @@ function AppToaster() {
   )
 }
 
+function PublicRouteFallback() {
+  return (
+    <div className="mx-auto max-w-4xl space-y-4 p-6">
+      <div className="h-10 w-48 animate-pulse rounded-xl bg-[var(--block)]" />
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="h-36 animate-pulse rounded-2xl bg-[var(--block)]" />
+        <div className="h-36 animate-pulse rounded-2xl bg-[var(--block)]" />
+      </div>
+    </div>
+  )
+}
+
 function RootApp() {
   const route = resolveRoute(window.location.pathname)
   const isPublicPage = route.kind !== 'workbench'
@@ -51,9 +73,13 @@ function RootApp() {
     <LocaleProvider>
       <DooTaskProvider skipHost={isPublicPage}>
         {route.kind === 'public-careers' ? (
-          <PublicCareersPage />
+          <Suspense fallback={<PublicRouteFallback />}>
+            <PublicCareersPage />
+          </Suspense>
         ) : route.kind === 'public-job' ? (
-          <PublicJobApplyPage slug={route.slug} />
+          <Suspense fallback={<PublicRouteFallback />}>
+            <PublicJobApplyPage slug={route.slug} />
+          </Suspense>
         ) : (
           <RecruitingWorkbench />
         )}

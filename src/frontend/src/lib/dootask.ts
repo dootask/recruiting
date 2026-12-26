@@ -140,6 +140,7 @@ export function DooTaskProvider({
           tools.getTheme().catch(() => initialTheme),
           tools.getLanguage().catch(() => null),
           connectHostLayout(tools),
+          getAppTokenSafe(),
         ])
         if (aborted) {
           offLayout()
@@ -208,14 +209,38 @@ export function useDooTask(): DooTaskContextValue {
   return useContext(DooTaskContext)
 }
 
+const APP_TOKEN_TTL_MS = 30_000
+let cachedAppToken: string | null = null
+let cachedAppTokenAt = 0
+let inFlightAppToken: Promise<string | null> | null = null
+
+export function clearAppTokenCache(): void {
+  cachedAppToken = null
+  cachedAppTokenAt = 0
+}
+
 export async function getAppTokenSafe(): Promise<string | null> {
-  const tools = await getHostedTools()
-  if (!tools) return null
-  try {
-    return await tools.getAppToken()
-  } catch {
-    return null
+  if (cachedAppToken && Date.now() - cachedAppTokenAt < APP_TOKEN_TTL_MS) {
+    return cachedAppToken
   }
+  if (inFlightAppToken) return inFlightAppToken
+  inFlightAppToken = (async () => {
+    const tools = await getHostedTools()
+    if (!tools) return null
+    try {
+      const token = await tools.getAppToken()
+      if (token) {
+        cachedAppToken = token
+        cachedAppTokenAt = Date.now()
+      }
+      return token || null
+    } catch {
+      return null
+    } finally {
+      inFlightAppToken = null
+    }
+  })()
+  return inFlightAppToken
 }
 
 export async function showToast(

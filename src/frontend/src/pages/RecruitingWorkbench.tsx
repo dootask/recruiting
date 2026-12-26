@@ -1,15 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Briefcase, FileSpreadsheet, Plus } from 'lucide-react'
-import { AnalyticsView } from '@/components/AnalyticsView'
-import { CandidateDetailDrawer } from '@/components/CandidateDetailDrawer'
-import { CandidateFormModal } from '@/components/CandidateFormModal'
 import { CandidatesView } from '@/components/CandidatesView'
-import { JobFormModal } from '@/components/JobFormModal'
-import { JobsView } from '@/components/JobsView'
-import {
-  ShareEmbedModal,
-  type ShareEmbedTarget,
-} from '@/components/ShareEmbedModal'
+import type { ShareEmbedTarget } from '@/components/ShareEmbedModal'
 import {
   createExportShortLinkApi,
   fetchAnalytics,
@@ -18,8 +10,11 @@ import {
   fetchJobs,
   fetchMe,
 } from '@/lib/api'
-import { downloadDooTaskFile, showToast, useDooTask } from '@/lib/dootask'
-import { buildRecruitingXlsxBase64 } from '@/lib/export'
+import {
+  downloadDooTaskFile,
+  getAppTokenSafe,
+  showToast,
+} from '@/lib/dootask'
 import { useLocale } from '@/lib/i18n'
 import type {
   AnalyticsResponse,
@@ -31,6 +26,35 @@ import type {
   MeResponse,
   StageCountMap,
 } from '@/lib/types'
+
+const JobsView = lazy(() =>
+  import('@/components/JobsView').then((m) => ({ default: m.JobsView })),
+)
+const AnalyticsView = lazy(() =>
+  import('@/components/AnalyticsView').then((m) => ({
+    default: m.AnalyticsView,
+  })),
+)
+const CandidateDetailDrawer = lazy(() =>
+  import('@/components/CandidateDetailDrawer').then((m) => ({
+    default: m.CandidateDetailDrawer,
+  })),
+)
+const CandidateFormModal = lazy(() =>
+  import('@/components/CandidateFormModal').then((m) => ({
+    default: m.CandidateFormModal,
+  })),
+)
+const JobFormModal = lazy(() =>
+  import('@/components/JobFormModal').then((m) => ({
+    default: m.JobFormModal,
+  })),
+)
+const ShareEmbedModal = lazy(() =>
+  import('@/components/ShareEmbedModal').then((m) => ({
+    default: m.ShareEmbedModal,
+  })),
+)
 
 type ActiveTab = 'candidates' | 'jobs' | 'analytics'
 
@@ -44,11 +68,61 @@ const EMPTY_STAGE_COUNTS: StageCountMap = {
   rejected: 0,
 }
 
+function readInitialDeepLink(): {
+  tab: ActiveTab
+  candidateId: string | null
+  hadParams: boolean
+} {
+  if (typeof window === 'undefined') {
+    return { tab: 'candidates', candidateId: null, hadParams: false }
+  }
+  const url = new URL(window.location.href)
+  const deepCandidateId = url.searchParams.get('candidateId')
+  const deepTab = url.searchParams.get('tab')
+  let tab: ActiveTab = 'candidates'
+  let hadParams = false
+  if (deepCandidateId) {
+    tab = 'candidates'
+    hadParams = true
+  }
+  if (
+    deepTab === 'candidates' ||
+    deepTab === 'jobs' ||
+    deepTab === 'analytics'
+  ) {
+    tab = deepTab
+    hadParams = true
+  }
+  return {
+    tab,
+    candidateId: deepCandidateId,
+    hadParams,
+  }
+}
+
+function TabChunkFallback() {
+  return (
+    <div className="rc-safe-bottom -mx-4 flex-1 space-y-3 overflow-y-auto px-4 md:-mx-6 md:px-6">
+      <div className="h-9 w-full animate-pulse rounded-xl bg-[var(--block)]" />
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+        <div className="h-44 animate-pulse rounded-2xl bg-[var(--block)]" />
+        <div className="h-44 animate-pulse rounded-2xl bg-[var(--block)]" />
+        <div className="h-44 animate-pulse rounded-2xl bg-[var(--block)]" />
+      </div>
+    </div>
+  )
+}
+
 export function RecruitingWorkbench() {
   const { t } = useLocale()
-  const { status: hostStatus } = useDooTask()
+  const initialLinkRef = useRef<ReturnType<typeof readInitialDeepLink> | null>(
+    null,
+  )
+  if (!initialLinkRef.current) {
+    initialLinkRef.current = readInitialDeepLink()
+  }
 
-  const [tab, setTab] = useState<ActiveTab>('candidates')
+  const [tab, setTab] = useState<ActiveTab>(initialLinkRef.current.tab)
   const [me, setMe] = useState<MeResponse | null>(null)
   const [departments, setDepartments] = useState<Array<DepartmentLite>>([])
   const [jobs, setJobs] = useState<Array<Job>>([])
@@ -71,120 +145,180 @@ export function RecruitingWorkbench() {
   )
   const [keyword, setKeyword] = useState('')
 
-  // 抽屉与弹窗
+  // 抽屉与弹窗（首次打开时才加载对应懒加载 chunk，之后保持挂载以保留退场动画）
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(
-    null,
+    initialLinkRef.current.candidateId,
+  )
+  const [drawerMounted, setDrawerMounted] = useState(
+    Boolean(initialLinkRef.current.candidateId),
   )
   const [candidateModalOpen, setCandidateModalOpen] = useState(false)
+  const [candidateModalMounted, setCandidateModalMounted] = useState(false)
   const [jobModalOpen, setJobModalOpen] = useState(false)
+  const [jobModalMounted, setJobModalMounted] = useState(false)
   const [editingJob, setEditingJob] = useState<Job | null>(null)
   const [shareTarget, setShareTarget] = useState<ShareEmbedTarget | null>(null)
+  const [shareModalMounted, setShareModalMounted] = useState(false)
+
+  const filtersRef = useRef({
+    jobFilter,
+    stageFilter,
+    sourceFilter,
+    keyword,
+  })
+  filtersRef.current = { jobFilter, stageFilter, sourceFilter, keyword }
+  const initialFilterEffectRef = useRef(true)
+  const initialAnalyticsEffectRef = useRef(true)
+
+  const openCandidateDetail = useCallback((id: string) => {
+    setDrawerMounted(true)
+    setSelectedCandidateId(id)
+  }, [])
+
+  const openCandidateModal = useCallback(() => {
+    setCandidateModalMounted(true)
+    setCandidateModalOpen(true)
+  }, [])
+
+  const openJobModal = useCallback((job: Job | null) => {
+    setEditingJob(job)
+    setJobModalMounted(true)
+    setJobModalOpen(true)
+  }, [])
+
+  const openShareModal = useCallback((target: ShareEmbedTarget) => {
+    setShareModalMounted(true)
+    setShareTarget(target)
+  }, [])
 
   // 消费机器人深链参数 (?candidateId=...&tab=...) 后立即用 replaceState 清除，保留 theme / lang
   useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (typeof window === 'undefined' || !initialLinkRef.current?.hadParams) {
+      return
+    }
     const url = new URL(window.location.href)
-    const deepCandidateId = url.searchParams.get('candidateId')
-    const deepTab = url.searchParams.get('tab')
-    let changed = false
-    if (deepCandidateId) {
-      setTab('candidates')
-      setSelectedCandidateId(deepCandidateId)
-      url.searchParams.delete('candidateId')
-      changed = true
-    }
-    if (
-      deepTab === 'candidates' ||
-      deepTab === 'jobs' ||
-      deepTab === 'analytics'
-    ) {
-      setTab(deepTab)
-      url.searchParams.delete('tab')
-      changed = true
-    }
-    if (changed) {
-      window.history.replaceState({}, '', url.pathname + url.search + url.hash)
-    }
+    url.searchParams.delete('candidateId')
+    url.searchParams.delete('tab')
+    window.history.replaceState({}, '', url.pathname + url.search + url.hash)
   }, [])
 
-  // 加载身份与组织部门
+  // 启动与刷新：拿到 getAppToken 后并行发起 /api/me、部门、职位、候选人（及分析页）请求，消除串行瀑布
   useEffect(() => {
-    if (hostStatus === 'loading') return
     let cancelled = false
-    void fetchMe()
-      .then((res) => {
-        if (!cancelled) setMe(res)
-      })
-      .catch(() => {})
-    void fetchDepartments()
-      .then((res) => {
-        if (!cancelled) setDepartments(res.items ?? [])
-      })
-      .catch(() => {})
+    const isInitial = refreshKey === 0
+    if (isInitial) {
+      setLoadingJobs(true)
+      setLoadingCandidates(true)
+      if (tab === 'analytics') setLoadingAnalytics(true)
+    }
+
+    async function bootOrRefresh() {
+      await getAppTokenSafe()
+      if (cancelled) return
+
+      const f = filtersRef.current
+      const needAnalytics = tab === 'analytics'
+      const [meRes, deptRes, jobsRes, candRes, analyticsRes] =
+        await Promise.all([
+          fetchMe().catch(() => null),
+          fetchDepartments().catch(() => null),
+          fetchJobs().catch((err: unknown) => {
+            if (!cancelled) void showToast('error', (err as Error).message)
+            return null
+          }),
+          fetchCandidates({
+            jobId: f.jobFilter,
+            stage: f.stageFilter,
+            source: f.sourceFilter,
+            keyword: f.keyword,
+          }).catch((err: unknown) => {
+            if (!cancelled) void showToast('error', (err as Error).message)
+            return null
+          }),
+          needAnalytics
+            ? fetchAnalytics().catch((err: unknown) => {
+                if (!cancelled) void showToast('error', (err as Error).message)
+                return null
+              })
+            : Promise.resolve(null),
+        ])
+
+      if (cancelled) return
+      if (meRes) setMe(meRes)
+      if (deptRes) setDepartments(deptRes.items ?? [])
+      if (jobsRes) setJobs(jobsRes.items ?? [])
+      if (candRes) {
+        setCandidates(candRes.items ?? [])
+        setStageCounts(candRes.stageCounts ?? EMPTY_STAGE_COUNTS)
+      }
+      if (analyticsRes) setAnalytics(analyticsRes)
+
+      setLoadingJobs(false)
+      setLoadingCandidates(false)
+      if (needAnalytics) setLoadingAnalytics(false)
+    }
+
+    void bootOrRefresh()
     return () => {
       cancelled = true
     }
-  }, [hostStatus, refreshKey])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshKey])
 
-  // 加载职位列表
-  const loadJobs = useCallback(async () => {
-    setLoadingJobs(true)
-    try {
-      const res = await fetchJobs()
-      setJobs(res.items ?? [])
-    } catch (err) {
-      await showToast('error', (err as Error).message)
-    } finally {
-      setLoadingJobs(false)
+  // 候选人筛选变更时仅重拉候选人列表（跳过首次挂载，避免与启动 Promise.all 重复请求）
+  useEffect(() => {
+    if (initialFilterEffectRef.current) {
+      initialFilterEffectRef.current = false
+      return
     }
-  }, [])
-
-  // 加载候选人列表
-  const loadCandidates = useCallback(async () => {
+    let cancelled = false
     setLoadingCandidates(true)
-    try {
-      const res = await fetchCandidates({
-        jobId: jobFilter,
-        stage: stageFilter,
-        source: sourceFilter,
-        keyword,
+    fetchCandidates({
+      jobId: jobFilter,
+      stage: stageFilter,
+      source: sourceFilter,
+      keyword,
+    })
+      .then((res) => {
+        if (!cancelled) {
+          setCandidates(res.items ?? [])
+          setStageCounts(res.stageCounts ?? EMPTY_STAGE_COUNTS)
+        }
       })
-      setCandidates(res.items ?? [])
-      setStageCounts(res.stageCounts ?? EMPTY_STAGE_COUNTS)
-    } catch (err) {
-      await showToast('error', (err as Error).message)
-    } finally {
-      setLoadingCandidates(false)
+      .catch((err: unknown) => {
+        if (!cancelled) void showToast('error', (err as Error).message)
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingCandidates(false)
+      })
+    return () => {
+      cancelled = true
     }
   }, [jobFilter, stageFilter, sourceFilter, keyword])
 
-  // 加载招聘分析
-  const loadAnalytics = useCallback(async () => {
-    setLoadingAnalytics(true)
-    try {
-      const res = await fetchAnalytics()
-      setAnalytics(res)
-    } catch (err) {
-      await showToast('error', (err as Error).message)
-    } finally {
-      setLoadingAnalytics(false)
+  // 切到招聘分析页签时静默 SWR 刷新（已存在数据时零骨架屏闪烁）
+  useEffect(() => {
+    if (initialAnalyticsEffectRef.current) {
+      initialAnalyticsEffectRef.current = false
+      if (tab === 'analytics') return
     }
-  }, [])
-
-  useEffect(() => {
-    if (hostStatus === 'loading') return
-    void loadJobs()
-  }, [hostStatus, loadJobs, refreshKey])
-
-  useEffect(() => {
-    if (hostStatus === 'loading') return
-    void loadCandidates()
-  }, [hostStatus, loadCandidates, refreshKey])
-
-  useEffect(() => {
-    if (hostStatus === 'loading' || tab !== 'analytics') return
-    void loadAnalytics()
-  }, [hostStatus, tab, loadAnalytics, refreshKey])
+    if (tab !== 'analytics') return
+    let cancelled = false
+    setLoadingAnalytics(true)
+    fetchAnalytics()
+      .then((res) => {
+        if (!cancelled) setAnalytics(res)
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) void showToast('error', (err as Error).message)
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingAnalytics(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [tab])
 
   const triggerRefresh = useCallback(() => {
     setRefreshKey((k) => k + 1)
@@ -193,16 +327,18 @@ export function RecruitingWorkbench() {
   const handleExportExcel = async () => {
     setExporting(true)
     try {
-      const [allCandRes, allJobsRes, freshAnalytics] = await Promise.all([
-        fetchCandidates(),
-        fetchJobs(),
-        fetchAnalytics(),
-      ])
+      const [allCandRes, allJobsRes, freshAnalytics, exportMod] =
+        await Promise.all([
+          fetchCandidates(),
+          fetchJobs(),
+          fetchAnalytics(),
+          import('@/lib/export'),
+        ])
       const allCandidates = allCandRes.items ?? []
       const allJobs = allJobsRes.items ?? []
       const dateStr = new Date().toISOString().slice(0, 10)
       const filename = `recruiting-report-${dateStr}.xlsx`
-      const contentBase64 = buildRecruitingXlsxBase64({
+      const contentBase64 = await exportMod.buildRecruitingXlsxBase64({
         candidates: allCandidates,
         analytics: freshAnalytics,
         jobs: allJobs,
@@ -214,7 +350,10 @@ export function RecruitingWorkbench() {
         mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       })
       await downloadDooTaskFile(res.url, res.filename)
-      await showToast('success', `已导出 ${allCandidates.length} 位候选人招聘漏斗报表`)
+      await showToast(
+        'success',
+        `已导出 ${allCandidates.length} 位候选人招聘漏斗报表`,
+      )
     } catch (err) {
       await showToast('error', (err as Error).message)
     } finally {
@@ -277,10 +416,7 @@ export function RecruitingWorkbench() {
         {tab === 'jobs' ? (
           <button
             type="button"
-            onClick={() => {
-              setEditingJob(null)
-              setJobModalOpen(true)
-            }}
+            onClick={() => openJobModal(null)}
             className="inline-flex h-[var(--capsule-height,30px)] shrink-0 items-center justify-center gap-1 rounded-full bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition rc-hover-primary md:h-8"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -301,7 +437,7 @@ export function RecruitingWorkbench() {
         ) : (
           <button
             type="button"
-            onClick={() => setCandidateModalOpen(true)}
+            onClick={openCandidateModal}
             className="inline-flex h-[var(--capsule-height,30px)] shrink-0 items-center justify-center gap-1 rounded-full bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition rc-hover-primary md:h-8"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -362,70 +498,87 @@ export function RecruitingWorkbench() {
               setSourceFilter('all')
               setKeyword('')
             }}
-            onSelectCandidate={setSelectedCandidateId}
+            onSelectCandidate={openCandidateDetail}
             onRefresh={triggerRefresh}
           />
         )}
 
         {tab === 'jobs' && (
-          <JobsView
-            jobs={jobs}
-            loading={loadingJobs}
-            onEditJob={(job) => {
-              setEditingJob(job)
-              setJobModalOpen(true)
-            }}
-            onShareTarget={setShareTarget}
-            onViewJobCandidates={(jid) => {
-              setJobFilter(jid)
-              setTab('candidates')
-            }}
-            onRefresh={triggerRefresh}
-          />
+          <Suspense fallback={<TabChunkFallback />}>
+            <JobsView
+              jobs={jobs}
+              loading={loadingJobs}
+              onEditJob={(job) => openJobModal(job)}
+              onShareTarget={openShareModal}
+              onViewJobCandidates={(jid) => {
+                setJobFilter(jid)
+                setTab('candidates')
+              }}
+              onRefresh={triggerRefresh}
+            />
+          </Suspense>
         )}
 
         {tab === 'analytics' && (
-          <AnalyticsView
-            analytics={analytics}
-            loading={loadingAnalytics}
-            exporting={exporting}
-            onExportExcel={handleExportExcel}
-          />
+          <Suspense fallback={<TabChunkFallback />}>
+            <AnalyticsView
+              analytics={analytics}
+              loading={loadingAnalytics}
+              exporting={exporting}
+              onExportExcel={handleExportExcel}
+            />
+          </Suspense>
         )}
       </main>
 
-      {/* 抽屉与弹窗 */}
-      <CandidateDetailDrawer
-        candidateId={selectedCandidateId}
-        currentUser={me?.user}
-        onClose={() => setSelectedCandidateId(null)}
-        onChanged={triggerRefresh}
-      />
+      {/* 按需懒加载抽屉与弹窗 */}
+      {drawerMounted && (
+        <Suspense fallback={null}>
+          <CandidateDetailDrawer
+            candidateId={selectedCandidateId}
+            currentUser={me?.user}
+            onClose={() => setSelectedCandidateId(null)}
+            onChanged={triggerRefresh}
+          />
+        </Suspense>
+      )}
 
-      <CandidateFormModal
-        open={candidateModalOpen}
-        jobs={jobs}
-        defaultJobId={jobFilter}
-        onClose={() => setCandidateModalOpen(false)}
-        onCreated={(c) => {
-          triggerRefresh()
-          setSelectedCandidateId(c.id)
-        }}
-      />
+      {candidateModalMounted && (
+        <Suspense fallback={null}>
+          <CandidateFormModal
+            open={candidateModalOpen}
+            jobs={jobs}
+            defaultJobId={jobFilter}
+            onClose={() => setCandidateModalOpen(false)}
+            onCreated={(c) => {
+              triggerRefresh()
+              openCandidateDetail(c.id)
+            }}
+          />
+        </Suspense>
+      )}
 
-      <JobFormModal
-        open={jobModalOpen}
-        editingJob={editingJob}
-        departments={departments}
-        currentUser={me?.user}
-        onClose={() => setJobModalOpen(false)}
-        onSaved={triggerRefresh}
-      />
+      {jobModalMounted && (
+        <Suspense fallback={null}>
+          <JobFormModal
+            open={jobModalOpen}
+            editingJob={editingJob}
+            departments={departments}
+            currentUser={me?.user}
+            onClose={() => setJobModalOpen(false)}
+            onSaved={triggerRefresh}
+          />
+        </Suspense>
+      )}
 
-      <ShareEmbedModal
-        target={shareTarget}
-        onClose={() => setShareTarget(null)}
-      />
+      {shareModalMounted && (
+        <Suspense fallback={null}>
+          <ShareEmbedModal
+            target={shareTarget}
+            onClose={() => setShareTarget(null)}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

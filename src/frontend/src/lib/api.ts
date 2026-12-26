@@ -1,4 +1,4 @@
-import { getAppTokenSafe } from '@/lib/dootask'
+import { clearAppTokenCache, getAppTokenSafe } from '@/lib/dootask'
 import type {
   AnalyticsResponse,
   Candidate,
@@ -30,27 +30,35 @@ async function apiFetch<T>(
     publicApi?: boolean
   } = {},
 ): Promise<T> {
-  const headers: Record<string, string> = {}
-  if (!options.publicApi) {
-    const token = await getAppTokenSafe()
-    if (token) {
-      headers.Authorization = `Bearer ${token}`
+  const send = async (): Promise<Response> => {
+    const headers: Record<string, string> = {}
+    if (!options.publicApi) {
+      const token = await getAppTokenSafe()
+      if (token) {
+        headers.Authorization = `Bearer ${token}`
+      }
     }
+
+    let body: BodyInit | undefined
+    if (options.formData) {
+      body = options.formData
+    } else if (options.body !== undefined) {
+      headers['Content-Type'] = 'application/json'
+      body = JSON.stringify(options.body)
+    }
+
+    return fetch(`${BASE}${path}`, {
+      method: options.method ?? 'GET',
+      headers,
+      body,
+    })
   }
 
-  let body: BodyInit | undefined
-  if (options.formData) {
-    body = options.formData
-  } else if (options.body !== undefined) {
-    headers['Content-Type'] = 'application/json'
-    body = JSON.stringify(options.body)
+  let res = await send()
+  if (res.status === 401 && !options.publicApi) {
+    clearAppTokenCache()
+    res = await send()
   }
-
-  const res = await fetch(`${BASE}${path}`, {
-    method: options.method ?? 'GET',
-    headers,
-    body,
-  })
 
   const data = (await res.json().catch(() => ({}))) as {
     error?: string

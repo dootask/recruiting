@@ -1,4 +1,3 @@
-import * as XLSX from 'xlsx'
 import {
   EMPLOYMENT_TYPE_LABELS_ZH,
   JOB_STATUS_LABELS_ZH,
@@ -14,12 +13,14 @@ import type { AnalyticsResponse, Candidate, Job } from '@/lib/types'
  * - 工作表 1：「候选人台账」
  * - 工作表 2：「各职位招聘漏斗汇总」
  * 自动按中英文字符宽度计算 !cols 列宽。
+ * 按需动态加载 xlsx，避免进入首屏 bundle。
  */
-export function buildRecruitingXlsxBase64(params: {
+export async function buildRecruitingXlsxBase64(params: {
   candidates: Array<Candidate>
   analytics: AnalyticsResponse
   jobs: Array<Job>
-}): string {
+}): Promise<string> {
+  const XLSX = await import('xlsx')
   const { candidates, analytics, jobs } = params
   const jobMap = new Map(jobs.map((j) => [j.id, j]))
 

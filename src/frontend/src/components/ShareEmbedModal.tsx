@@ -8,7 +8,6 @@ import {
   QrCode,
   X,
 } from 'lucide-react'
-import QRCode from 'qrcode'
 import { AppSelect } from '@/components/ui/AppSelect'
 import { useBackLayer } from '@/lib/back-intercept'
 import { copyToClipboard, showToast } from '@/lib/dootask'
@@ -90,13 +89,17 @@ export function ShareEmbedModal({ target, onClose }: ShareEmbedModalProps) {
   }, [cachedTarget, origin, hideHeader, embedTheme, embedLang])
 
   useEffect(() => {
-    if (!publicUrl) return
+    if (!publicUrl || !rendered) return
     let cancelled = false
-    QRCode.toDataURL(publicUrl, {
-      width: 220,
-      margin: 2,
-      color: { dark: '#1f2329', light: '#ffffff' },
-    })
+    import('qrcode')
+      .then((mod) => {
+        const QRCode = mod.default ?? mod
+        return QRCode.toDataURL(publicUrl, {
+          width: 220,
+          margin: 2,
+          color: { dark: '#1f2329', light: '#ffffff' },
+        })
+      })
       .then((url) => {
         if (!cancelled) setQrDataUrl(url)
       })
@@ -106,7 +109,7 @@ export function ShareEmbedModal({ target, onClose }: ShareEmbedModalProps) {
     return () => {
       cancelled = true
     }
-  }, [publicUrl])
+  }, [publicUrl, rendered])
 
   if (!rendered || !cachedTarget) return null
 
