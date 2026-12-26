@@ -227,14 +227,14 @@ export function CandidatesView({
       {/* 筛选与视图切换工具栏 */}
       <div className="shrink-0 space-y-2 px-4 pb-3 md:px-6">
         <div className="flex flex-wrap items-center gap-2">
-          {/* 搜索框 */}
-          <div className="relative min-w-0 flex-1 md:max-w-xs">
+          {/* 搜索框：与筛选按钮、视图切换轨统一高度（移动端 h-9 / 桌面 h-8） */}
+          <div className="relative min-w-[160px] flex-1 md:max-w-xs">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
             <input
               value={keyword}
               onChange={(e) => onKeywordChange(e.target.value)}
               placeholder={t('searchCandidates')}
-              className="rc-input with-icon"
+              className={`rc-input with-icon h-9 md:h-8 ${keyword ? 'pr-8' : ''}`}
             />
             {keyword && (
               <button
@@ -275,7 +275,7 @@ export function CandidatesView({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--fill)] px-2.5 text-xs font-medium text-[var(--text-2)] rc-hover-fill"
+                className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[var(--fill)] px-3 text-xs font-medium text-[var(--text-2)] rc-hover-fill"
               >
                 <RotateCcw className="h-3 w-3" />
                 <span>{t('reset')}</span>
@@ -283,17 +283,17 @@ export function CandidatesView({
             )}
           </div>
 
-          {/* 移动端筛选按钮 */}
+          {/* 移动端筛选按钮：与搜索框、看板/列表切换轨严格等高 h-9 */}
           <button
             type="button"
             onClick={() => setMobileFilterOpen((v) => !v)}
-            className={`inline-flex h-10 items-center gap-1.5 rounded-[10px] px-3 text-xs font-medium md:hidden ${
+            className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 text-xs font-medium md:hidden ${
               activeFilterCount > 0
                 ? 'bg-[var(--primary-soft)] text-[var(--primary-text)]'
                 : 'bg-[var(--block)] text-[var(--text-2)]'
             }`}
           >
-            <Filter className="h-3.5 w-3.5" />
+            <Filter className="h-3.5 w-3.5 shrink-0" />
             <span>{t('filter')}</span>
             {activeFilterCount > 0 && (
               <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--brand)] px-1 text-[10px] font-semibold text-white">
@@ -302,19 +302,19 @@ export function CandidatesView({
             )}
           </button>
 
-          {/* 右侧：淘汰区开关 + 看板/列表切换 */}
-          <div className="ml-auto flex items-center gap-2">
+          {/* 右侧：淘汰区开关 + 看板/列表切换（移动端 h-9 / 桌面 h-8，中心线 0.0px 对齐） */}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             {viewMode === 'kanban' && (
               <button
                 type="button"
                 onClick={() => setShowRejected((v) => !v)}
-                className={`hidden h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition sm:inline-flex ${
+                className={`hidden h-9 md:h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-medium transition sm:inline-flex ${
                   showRejected
                     ? 'bg-[var(--danger-soft)] text-[var(--danger-text)]'
                     : 'bg-[var(--block)] text-[var(--text-2)] rc-hover-block'
                 }`}
               >
-                <Ban className="h-3 w-3" />
+                <Ban className="h-3 w-3 shrink-0" />
                 <span>
                   {showRejected ? t('hideRejected') : t('showRejected')}
                 </span>
@@ -324,29 +324,29 @@ export function CandidatesView({
               </button>
             )}
 
-            <div className="inline-flex items-center gap-0.5 rounded-xl bg-[var(--fill)] p-0.5">
+            <div className="inline-flex h-9 md:h-8 shrink-0 items-center gap-0.5 rounded-[10px] md:rounded-xl bg-[var(--fill)] p-[3px]">
               <button
                 type="button"
                 onClick={() => setViewMode('kanban')}
-                className={`inline-flex h-7 items-center gap-1 rounded-[9px] px-2.5 text-xs font-medium transition ${
+                className={`inline-flex h-full items-center gap-1 whitespace-nowrap rounded-[7px] md:rounded-[9px] px-2.5 text-xs font-medium transition ${
                   viewMode === 'kanban'
                     ? 'bg-[var(--segment)] text-[var(--text)] shadow-xs'
                     : 'text-[var(--text-2)]'
                 }`}
               >
-                <Kanban className="h-3.5 w-3.5" />
+                <Kanban className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden sm:inline">{t('viewKanban')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className={`inline-flex h-7 items-center gap-1 rounded-[9px] px-2.5 text-xs font-medium transition ${
+                className={`inline-flex h-full items-center gap-1 whitespace-nowrap rounded-[7px] md:rounded-[9px] px-2.5 text-xs font-medium transition ${
                   viewMode === 'list'
                     ? 'bg-[var(--segment)] text-[var(--text)] shadow-xs'
                     : 'text-[var(--text-2)]'
                 }`}
               >
-                <List className="h-3.5 w-3.5" />
+                <List className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden sm:inline">{t('viewList')}</span>
               </button>
             </div>
@@ -385,7 +385,7 @@ export function CandidatesView({
                     onResetFilters()
                     setMobileFilterOpen(false)
                   }}
-                  className="text-xs font-medium text-[var(--danger-text)]"
+                  className="inline-flex h-10 items-center px-2 text-sm font-medium text-[var(--danger-text)]"
                 >
                   {t('reset')}
                 </button>
@@ -395,7 +395,7 @@ export function CandidatesView({
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
-                className="h-7 rounded-lg bg-[var(--brand)] px-3 text-xs font-medium text-white"
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-[var(--brand)] px-4 text-sm font-medium text-white transition rc-hover-primary"
               >
                 应用筛选
               </button>

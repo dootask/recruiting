@@ -318,14 +318,14 @@ export function CandidateFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-8 items-center rounded-lg bg-[var(--fill-button)] px-3.5 text-xs font-medium text-[var(--text)] rc-hover-fill"
+              className="inline-flex h-10 md:h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--fill-button)] px-4 text-sm md:text-[13px] font-medium text-[var(--text)] transition rc-hover-fill"
             >
               {t('cancel')}
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex h-8 items-center rounded-lg bg-[var(--brand)] px-4 text-xs font-medium text-white transition rc-hover-primary disabled:opacity-60"
+              className="inline-flex h-10 md:h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--brand)] px-4 text-sm md:text-[13px] font-medium text-white transition rc-hover-primary disabled:opacity-60"
             >
               {saving ? t('saving') : t('save')}
             </button>

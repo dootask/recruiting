@@ -134,42 +134,46 @@ export function PublicCareersPage() {
           </header>
         )}
 
-        {/* 公开页筛选栏（全部使用 Radix AppSelect） */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-0 flex-1 sm:max-w-xs">
+        {/* 公开页筛选栏（全部使用 Radix AppSelect，移动端搜索独立占满第一行） */}
+        <div className="flex flex-col gap-2 md:flex-row md:items-center">
+          <div className="relative w-full min-w-0 md:max-w-xs md:flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
             <input
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder={t('searchJobs')}
-              className="rc-input with-icon"
+              className="rc-input with-icon h-9 md:h-8"
             />
           </div>
 
-          {departments.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {departments.length > 0 && (
+              <AppSelect
+                variant="pill"
+                value={department}
+                onValueChange={setDepartment}
+                options={[
+                  { value: 'all', label: t('allDepartments') },
+                  ...departments.map((d) => ({ value: d, label: d })),
+                ]}
+              />
+            )}
+
             <AppSelect
               variant="pill"
-              value={department}
-              onValueChange={setDepartment}
+              value={employmentType}
+              onValueChange={(v) =>
+                setEmploymentType(v as EmploymentType | 'all')
+              }
               options={[
-                { value: 'all', label: t('allDepartments') },
-                ...departments.map((d) => ({ value: d, label: d })),
+                { value: 'all', label: t('publicAllTypes') },
+                { value: 'full_time', label: t('emp_full_time') },
+                { value: 'intern', label: t('emp_intern') },
+                { value: 'part_time', label: t('emp_part_time') },
+                { value: 'contractor', label: t('emp_contractor') },
               ]}
             />
-          )}
-
-          <AppSelect
-            variant="pill"
-            value={employmentType}
-            onValueChange={(v) => setEmploymentType(v as EmploymentType | 'all')}
-            options={[
-              { value: 'all', label: t('publicAllTypes') },
-              { value: 'full_time', label: t('emp_full_time') },
-              { value: 'intern', label: t('emp_intern') },
-              { value: 'part_time', label: t('emp_part_time') },
-              { value: 'contractor', label: t('emp_contractor') },
-            ]}
-          />
+          </div>
         </div>
 
         {/* 在招职位列表 */}

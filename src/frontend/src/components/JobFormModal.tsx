@@ -342,22 +342,22 @@ export function JobFormModal({
             </div>
 
             {/* 招聘负责人与面试官团队 */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl bg-[var(--block-2)] p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[var(--text-2)]">
+            <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="min-w-0 space-y-2 rounded-xl bg-[var(--block-2)] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-xs font-medium text-[var(--text-2)]">
                     招聘负责人
                   </span>
                   <button
                     type="button"
                     onClick={handlePickOwner}
-                    className="inline-flex items-center gap-1 rounded-md bg-[var(--fill-button)] px-2 py-1 text-[11px] font-medium text-[var(--text)] rc-hover-fill"
+                    className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-[var(--fill-button)] px-2.5 text-[11px] font-medium text-[var(--text)] transition rc-hover-fill"
                   >
-                    <Users className="h-3 w-3" />
-                    <span>选择</span>
+                    <Users className="h-3 w-3 shrink-0" />
+                    <span>选择成员</span>
                   </button>
                 </div>
-                <div>
+                <div className="flex min-h-10 md:min-h-8 flex-wrap items-center gap-1.5 rounded-[10px] md:rounded-lg bg-[var(--fill)] px-2.5 py-1.5">
                   {owner ? (
                     <UserChip
                       userid={owner.userid}
@@ -372,21 +372,21 @@ export function JobFormModal({
                 </div>
               </div>
 
-              <div className="rounded-xl bg-[var(--block-2)] p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[var(--text-2)]">
+              <div className="min-w-0 space-y-2 rounded-xl bg-[var(--block-2)] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-xs font-medium text-[var(--text-2)]">
                     面试官团队 ({interviewers.length})
                   </span>
                   <button
                     type="button"
                     onClick={handlePickInterviewers}
-                    className="inline-flex items-center gap-1 rounded-md bg-[var(--fill-button)] px-2 py-1 text-[11px] font-medium text-[var(--text)] rc-hover-fill"
+                    className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-[var(--fill-button)] px-2.5 text-[11px] font-medium text-[var(--text)] transition rc-hover-fill"
                   >
-                    <Users className="h-3 w-3" />
-                    <span>配置</span>
+                    <Users className="h-3 w-3 shrink-0" />
+                    <span>选择面试官</span>
                   </button>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex min-h-10 md:min-h-8 flex-wrap items-center gap-1.5 rounded-[10px] md:rounded-lg bg-[var(--fill)] px-2.5 py-1.5">
                   {interviewers.length > 0 ? (
                     interviewers.map((u) => (
                       <UserChip
@@ -395,6 +395,11 @@ export function JobFormModal({
                         name={u.nickname}
                         avatar={u.avatar}
                         size="xs"
+                        onRemove={() =>
+                          setInterviewers((prev) =>
+                            prev.filter((item) => item.userid !== u.userid),
+                          )
+                        }
                       />
                     ))
                   ) : (
@@ -475,14 +480,14 @@ export function JobFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-8 items-center rounded-lg bg-[var(--fill-button)] px-3.5 text-xs font-medium text-[var(--text)] rc-hover-fill"
+              className="inline-flex h-10 md:h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--fill-button)] px-4 text-sm md:text-[13px] font-medium text-[var(--text)] transition rc-hover-fill"
             >
               {t('cancel')}
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex h-8 items-center rounded-lg bg-[var(--brand)] px-4 text-xs font-medium text-white transition rc-hover-primary disabled:opacity-60"
+              className="inline-flex h-10 md:h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--brand)] px-4 text-sm md:text-[13px] font-medium text-white transition rc-hover-primary disabled:opacity-60"
             >
               {saving ? t('saving') : t('save')}
             </button>

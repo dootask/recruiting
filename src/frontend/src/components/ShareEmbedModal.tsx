@@ -44,6 +44,15 @@ export function ShareEmbedModal({ target, onClose }: ShareEmbedModalProps) {
     if (target) setCachedTarget(target)
   }, [target])
 
+  // 退场动画期间严格冻结 Tab、内容与二维码，待完全卸载后再复位，杜绝退场 45ms 抖动
+  useEffect(() => {
+    if (!rendered) {
+      setTab('link')
+      setCopiedLink(false)
+      setCopiedCode(false)
+    }
+  }, [rendered])
+
   useBackLayer(Boolean(target), onClose)
 
   const [tab, setTab] = useState<'link' | 'embed'>('link')
@@ -159,41 +168,43 @@ export function ShareEmbedModal({ target, onClose }: ShareEmbedModalProps) {
         </div>
 
         {/* Body */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          {/* Segmented tabs */}
+        <div className="flex-1 space-y-3.5 overflow-y-auto p-4 sm:p-5">
+          {/* Segmented tabs：严格统一双 Tab（链接与二维码 / 嵌入网站 (iframe)） */}
           <div className="flex items-center gap-0.5 rounded-xl bg-[var(--fill)] p-0.5">
             <button
               type="button"
               onClick={() => setTab('link')}
-              className={`inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[10px] text-xs font-medium transition ${
+              className={`inline-flex h-9 md:h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2 text-xs font-medium transition ${
                 tab === 'link'
                   ? 'bg-[var(--segment)] text-[var(--text)] shadow-xs'
                   : 'text-[var(--text-2)]'
               }`}
             >
-              <QrCode className="h-3.5 w-3.5" />
-              <span>{locale === 'en' ? 'Link & QR Code' : '公开链接与二维码'}</span>
+              <QrCode className="h-3.5 w-3.5 shrink-0" />
+              <span>{locale === 'en' ? 'Link & QR Code' : '链接与二维码'}</span>
             </button>
             <button
               type="button"
               onClick={() => setTab('embed')}
-              className={`inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[10px] text-xs font-medium transition ${
+              className={`inline-flex h-9 md:h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-2 text-xs font-medium transition ${
                 tab === 'embed'
                   ? 'bg-[var(--segment)] text-[var(--text)] shadow-xs'
                   : 'text-[var(--text-2)]'
               }`}
             >
-              <Code2 className="h-3.5 w-3.5" />
-              <span>{locale === 'en' ? 'Website Embed (iframe)' : '嵌入企业官网 (iframe)'}</span>
+              <Code2 className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                {locale === 'en' ? 'Embed (iframe)' : '嵌入网站 (iframe)'}
+              </span>
             </button>
           </div>
 
           {tab === 'link' ? (
-            <div className="space-y-4">
-              <p className="text-xs text-[var(--text-2)]">
+            <div className="space-y-3">
+              <p className="text-xs leading-relaxed text-[var(--text-2)]">
                 {locale === 'en'
                   ? 'No login required. Candidates can browse job descriptions and submit resumes directly.'
-                  : '免登录访问。候选人可直接浏览职位描述、上传简历（.pdf/.doc/.docx）并获得投递编号，投递后自动推送机器人卡片给招聘负责人。'}
+                  : '免登录访问。候选人可直接浏览职位描述、上传简历并获得投递编号，投递后自动推送机器人卡片给招聘负责人。'}
               </p>
 
               <div className="flex items-center gap-2">
@@ -206,53 +217,55 @@ export function ShareEmbedModal({ target, onClose }: ShareEmbedModalProps) {
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="inline-flex h-10 md:h-8 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 text-xs font-medium text-white transition rc-hover-primary"
+                  className="inline-flex h-10 md:h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--brand)] px-3.5 text-sm md:text-xs font-medium text-white transition rc-hover-primary"
                 >
                   {copiedLink ? (
-                    <Check className="h-3.5 w-3.5" />
+                    <Check className="h-3.5 w-3.5 shrink-0" />
                   ) : (
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="h-3.5 w-3.5 shrink-0" />
                   )}
                   <span>{t('copyLink')}</span>
                 </button>
               </div>
 
-              {qrDataUrl && (
-                <div className="flex flex-col items-center gap-2 rounded-2xl bg-[var(--block-2)] p-4">
+              <div className="flex flex-col items-center gap-2 rounded-2xl bg-[var(--block-2)] p-3.5">
+                {qrDataUrl ? (
                   <img
                     src={qrDataUrl}
                     alt="QR Code"
-                    className="h-44 w-44 rounded-xl bg-white p-2 shadow-xs"
+                    className="h-40 w-40 rounded-xl bg-white p-2 shadow-xs"
                   />
-                  <span className="text-[11px] text-[var(--text-3)]">
-                    {locale === 'en'
-                      ? 'Scan QR code to view and apply on mobile'
-                      : '微信或手机扫码直接浏览职位并投递'}
-                  </span>
-                </div>
-              )}
+                ) : (
+                  <div className="h-40 w-40 rounded-xl bg-white/80" />
+                )}
+                <span className="text-[11px] text-[var(--text-3)]">
+                  {locale === 'en'
+                    ? 'Scan QR code to view and apply on mobile'
+                    : '微信或手机扫码直接浏览职位并投递'}
+                </span>
+              </div>
 
               <div className="flex justify-end">
                 <a
                   href={publicUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--fill-button)] px-3 text-xs font-medium text-[var(--text)] transition rc-hover-fill"
+                  className="inline-flex h-9 md:h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--fill-button)] px-3.5 text-xs font-medium text-[var(--text)] transition rc-hover-fill"
                 >
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                   <span>{locale === 'en' ? 'Open Preview' : '新标签页预览'}</span>
                 </a>
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
-              <p className="text-xs text-[var(--text-2)]">
+            <div className="space-y-3">
+              <p className="text-xs leading-relaxed text-[var(--text-2)]">
                 {locale === 'en'
                   ? 'Embed into your website "Join Us" page with transparent compact layout, ResizeObserver auto-height, and applied postMessage events.'
-                  : '支持嵌入企业官网「加入我们」栏目：透明紧凑画布、子页跳转自动透传参数、自动发送高度同步（dootask:recruiting:resize）与投递成功事件（dootask:recruiting:applied）。'}
+                  : '支持嵌入企业官网「加入我们」栏目：透明紧凑画布、子页跳转自动透传参数、自动同步高度与投递成功事件。'}
               </p>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-[var(--text-2)]">
                     {locale === 'en' ? 'Theme' : '嵌入主题'}
@@ -295,7 +308,7 @@ export function ShareEmbedModal({ target, onClose }: ShareEmbedModalProps) {
                 </div>
               </div>
 
-              <label className="flex cursor-pointer items-center justify-between rounded-xl bg-[var(--block-2)] px-3.5 py-2.5 text-xs">
+              <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-[var(--block-2)] px-3.5 py-2.5 text-xs">
                 <span className="font-medium text-[var(--text)]">
                   {locale === 'en'
                     ? 'Hide top page banner (hideHeader=1)'
@@ -305,24 +318,24 @@ export function ShareEmbedModal({ target, onClose }: ShareEmbedModalProps) {
                   type="checkbox"
                   checked={hideHeader}
                   onChange={(e) => setHideHeader(e.target.checked)}
-                  className="h-4 w-4 accent-[var(--brand)]"
+                  className="h-4 w-4 shrink-0 accent-[var(--brand)]"
                 />
               </label>
 
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-[var(--text-2)]">
                     HTML &lt;iframe&gt; 代码
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyCode}
-                    className="inline-flex h-7 items-center gap-1 rounded-lg bg-[var(--primary-soft)] px-2.5 text-xs font-medium text-[var(--primary-text)] transition hover:bg-[var(--primary-soft-hover)]"
+                    className="inline-flex h-8 md:h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[var(--primary-soft)] px-2.5 text-xs font-medium text-[var(--primary-text)] transition hover:bg-[var(--primary-soft-hover)]"
                   >
                     {copiedCode ? (
-                      <Check className="h-3.5 w-3.5" />
+                      <Check className="h-3.5 w-3.5 shrink-0" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5" />
+                      <Copy className="h-3.5 w-3.5 shrink-0" />
                     )}
                     <span>{locale === 'en' ? 'Copy Code' : '复制代码'}</span>
                   </button>
@@ -342,9 +355,9 @@ export function ShareEmbedModal({ target, onClose }: ShareEmbedModalProps) {
                   href={embedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 text-[var(--link)] hover:underline"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[var(--link)] hover:underline"
                 >
-                  <ExternalLink className="h-3 w-3" />
+                  <ExternalLink className="h-3 w-3 shrink-0" />
                   <span>{locale === 'en' ? 'Preview' : '预览嵌入态'}</span>
                 </a>
               </div>

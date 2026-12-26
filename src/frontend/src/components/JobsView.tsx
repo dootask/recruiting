@@ -103,29 +103,29 @@ export function JobsView({
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* 顶部工具栏：筛选 + 公开招聘门户嵌入入口 */}
+      {/* 顶部工具栏：移动端搜索独立占满第一行，第二行筛选胶囊与门户入口自动折行；桌面端保持单行等高 */}
       <div className="shrink-0 px-4 pb-3 md:px-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-0 flex-1 md:max-w-xs">
+        <div className="flex flex-col gap-2 md:flex-row md:items-center">
+          <div className="relative w-full min-w-0 md:max-w-xs md:flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
             <input
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder={t('searchJobs')}
-              className="rc-input with-icon"
+              className={`rc-input with-icon h-9 md:h-8 ${keyword ? 'pr-8' : ''}`}
             />
             {keyword && (
               <button
                 type="button"
                 onClick={() => setKeyword('')}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--text-3)]"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--text-3)] hover:text-[var(--text)]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 md:flex-1">
             <AppSelect
               variant="pill"
               value={statusFilter}
@@ -148,21 +148,21 @@ export function JobsView({
                 ]}
               />
             )}
-          </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              onShareTarget({
-                title: t('publicPortalBtn'),
-                slug: null,
-              })
-            }
-            className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3.5 text-xs font-medium text-[var(--primary-text)] transition hover:bg-[var(--primary-soft-hover)]"
-          >
-            <Globe className="h-3.5 w-3.5" />
-            <span>{t('publicPortalBtn')} / iframe</span>
-          </button>
+            <button
+              type="button"
+              onClick={() =>
+                onShareTarget({
+                  title: t('publicPortalBtn'),
+                  slug: null,
+                })
+              }
+              className="inline-flex h-9 md:h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--primary-soft)] px-3.5 text-xs font-medium text-[var(--primary-text)] transition hover:bg-[var(--primary-soft-hover)] md:ml-auto"
+            >
+              <Globe className="h-3.5 w-3.5 shrink-0" />
+              <span>{t('publicPortalBtn')} / iframe</span>
+            </button>
+          </div>
         </div>
       </div>
 

@@ -1,5 +1,10 @@
-import { Star } from 'lucide-react'
-import { openUserCardSafe } from '@/lib/dootask'
+import { useEffect, useState } from 'react'
+import { Star, X } from 'lucide-react'
+import {
+  getCachedUserAvatar,
+  openUserCardSafe,
+  resolveDooTaskUserAvatar,
+} from '@/lib/dootask'
 import { type MessageKey, useLocale } from '@/lib/i18n'
 import type {
   CandidateSource,
@@ -102,14 +107,101 @@ export function UserChip({
   name,
   avatar,
   size = 'sm',
+  onRemove,
 }: {
   userid?: number
   name: string
   avatar?: string
   size?: 'xs' | 'sm'
+  onRemove?: () => void
 }) {
+  const [resolvedAvatar, setResolvedAvatar] = useState<string>(() => {
+    if (avatar) return avatar
+    if (userid && userid > 0) return getCachedUserAvatar(userid) || ''
+    return ''
+  })
+  const [imgFailed, setImgFailed] = useState(false)
+
+  useEffect(() => {
+    setImgFailed(false)
+    if (avatar) {
+      setResolvedAvatar(avatar)
+      return
+    }
+    if (!userid || userid <= 0) {
+      setResolvedAvatar('')
+      return
+    }
+    const cached = getCachedUserAvatar(userid)
+    if (cached !== undefined) {
+      setResolvedAvatar(cached)
+      return
+    }
+    let cancelled = false
+    void resolveDooTaskUserAvatar(userid).then((url) => {
+      if (!cancelled && url) setResolvedAvatar(url)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [userid, avatar])
+
   const initial = (name || '?').trim().slice(0, 1).toUpperCase()
   const clickable = Boolean(userid && userid > 0)
+  const finalAvatar = imgFailed ? '' : resolvedAvatar
+  const avatarCls = size === 'xs' ? 'h-4 w-4 text-[10px]' : 'h-5 w-5 text-[11px]'
+
+  const avatarEl = finalAvatar ? (
+    <img
+      src={finalAvatar}
+      alt={name}
+      onError={() => setImgFailed(true)}
+      className={`${size === 'xs' ? 'h-4 w-4' : 'h-5 w-5'} shrink-0 rounded-full object-cover`}
+    />
+  ) : (
+    <span
+      className={`${avatarCls} inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--primary-soft)] font-semibold text-[var(--primary-text)]`}
+    >
+      {initial}
+    </span>
+  )
+
+  if (onRemove) {
+    return (
+      <span
+        className={`inline-flex max-w-full items-center gap-1 rounded-full bg-[var(--block)] py-0.5 pr-1 pl-0.5 text-[var(--text)] ${
+          size === 'xs' ? 'text-[11px]' : 'text-xs'
+        }`}
+      >
+        <button
+          type="button"
+          disabled={!clickable}
+          onClick={(e) => {
+            e.stopPropagation()
+            if (userid && userid > 0) void openUserCardSafe(userid)
+          }}
+          className={`inline-flex min-w-0 items-center gap-1.5 rounded-full pr-1 text-[var(--text-2)] transition ${
+            clickable ? 'hover:text-[var(--text)]' : 'cursor-default'
+          }`}
+        >
+          {avatarEl}
+          <span className="max-w-[110px] truncate">{name || '-'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onRemove()
+          }}
+          aria-label="移除"
+          className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[var(--text-3)] transition hover:bg-[var(--fill-hover)] hover:text-[var(--text)]"
+        >
+          <X className="h-3 w-3" />
+        </button>
+      </span>
+    )
+  }
+
   return (
     <button
       type="button"
@@ -118,26 +210,12 @@ export function UserChip({
         e.stopPropagation()
         if (userid && userid > 0) void openUserCardSafe(userid)
       }}
-      className={`inline-flex items-center gap-1.5 rounded-full bg-[var(--fill-subtle)] pr-2 pl-0.5 py-0.5 text-[var(--text-2)] transition ${
+      className={`inline-flex items-center gap-1.5 rounded-full bg-[var(--fill-subtle)] py-0.5 pr-2 pl-0.5 text-[var(--text-2)] transition ${
         clickable ? 'rc-hover-fill hover:text-[var(--text)]' : 'cursor-default'
       } ${size === 'xs' ? 'text-[11px]' : 'text-xs'}`}
     >
-      {avatar ? (
-        <img
-          src={avatar}
-          alt={name}
-          className={`${size === 'xs' ? 'h-4 w-4' : 'h-5 w-5'} rounded-full object-cover shrink-0`}
-        />
-      ) : (
-        <span
-          className={`${
-            size === 'xs' ? 'h-4 w-4 text-[10px]' : 'h-5 w-5 text-[11px]'
-          } inline-flex items-center justify-center rounded-full bg-[var(--primary-soft)] font-semibold text-[var(--primary-text)] shrink-0`}
-        >
-          {initial}
-        </span>
-      )}
-      <span className="truncate max-w-[110px]">{name || '-'}</span>
+      {avatarEl}
+      <span className="max-w-[110px] truncate">{name || '-'}</span>
     </button>
   )
 }

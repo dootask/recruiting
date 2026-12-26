@@ -165,6 +165,10 @@ export function DooTaskProvider({
           }),
         )
 
+        if (user && Number(user.userid) > 0 && user.userimg) {
+          userAvatarCache.set(Number(user.userid), user.userimg)
+        }
+
         setState({
           status: 'ready',
           hosted: true,
@@ -265,6 +269,12 @@ export async function pickDooTaskUsers(options?: {
     if (ids.length === 0) return []
     const profiles = await tools.fetchUsers(ids).catch(() => [])
     const map = new Map(profiles.map((u) => [Number(u.userid), u]))
+    for (const u of profiles) {
+      const uid = Number(u.userid)
+      if (uid > 0) {
+        userAvatarCache.set(uid, u.userimg || '')
+      }
+    }
     return ids.map((id) => {
       const u = map.get(id)
       return {
@@ -277,6 +287,87 @@ export async function pickDooTaskUsers(options?: {
   } catch {
     return null
   }
+}
+
+const userAvatarCache = new Map<number, string>()
+const pendingAvatarRequests = new Map<number, Array<(url: string) => void>>()
+let avatarBatchTimer: ReturnType<typeof setTimeout> | null = null
+
+async function flushAvatarBatch(): Promise<void> {
+  avatarBatchTimer = null
+  const entries = Array.from(pendingAvatarRequests.entries())
+  pendingAvatarRequests.clear()
+  if (entries.length === 0) return
+
+  const ids = entries.map(([id]) => id)
+  const tools = await getHostedTools()
+  if (tools) {
+    try {
+      const profiles = await tools.fetchUsers(ids)
+      for (const u of profiles) {
+        const uid = Number(u.userid)
+        if (uid > 0) {
+          userAvatarCache.set(uid, u.userimg || '')
+        }
+      }
+    } catch {
+      // ignore fetch error and fall back to initial avatar
+    }
+  }
+
+  for (const [id, callbacks] of entries) {
+    if (!userAvatarCache.has(id)) {
+      userAvatarCache.set(id, '')
+    }
+    const resolved = userAvatarCache.get(id) || ''
+    for (const cb of callbacks) cb(resolved)
+  }
+}
+
+export function getCachedUserAvatar(userid: number): string | undefined {
+  return userAvatarCache.get(userid)
+}
+
+export function resolveDooTaskUserAvatar(userid: number): Promise<string> {
+  if (!userid || userid <= 0) return Promise.resolve('')
+  if (userAvatarCache.has(userid)) {
+    return Promise.resolve(userAvatarCache.get(userid) || '')
+  }
+  return new Promise<string>((resolve) => {
+    const list = pendingAvatarRequests.get(userid)
+    if (list) {
+      list.push(resolve)
+    } else {
+      pendingAvatarRequests.set(userid, [resolve])
+    }
+    if (!avatarBatchTimer) {
+      avatarBatchTimer = setTimeout(() => {
+        void flushAvatarBatch()
+      }, 24)
+    }
+  })
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+/**
+ * 将纯文本（含换行）安全转换为 DooTask 富文本任务描述 HTML 段落，
+ * 避免直接传 `\n` 在富文本编辑器中丢换行。
+ */
+export function plainTextToTaskHtml(text: string): string {
+  const normalized = text.replace(/\r\n?/g, '\n').trim()
+  if (!normalized) return ''
+  return normalized
+    .split('\n')
+    .map((line) => (line.trim() ? `<p>${escapeHtml(line)}</p>` : '<p><br></p>'))
+    .join('')
 }
 
 export async function openUserCardSafe(userid: number): Promise<void> {
@@ -300,7 +391,7 @@ export async function openDooTaskAddTask(params: {
   try {
     await tools.addTask({
       name: params.name,
-      content: params.content,
+      content: plainTextToTaskHtml(params.content),
       ...(params.owner && params.owner.length > 0
         ? { owner: params.owner }
         : {}),
