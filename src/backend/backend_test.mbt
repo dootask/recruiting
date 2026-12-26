@@ -653,7 +653,7 @@ async test "analytics KPI/funnel, SheetJS base64 /api/exports + CSV export, job 
     assert_eq(r_me.code, 200)
     let me_obj = parse_obj(b_me.text())
     assert_eq(@recruiting_server.json_int(me_obj, "pendingNewCount", -1), 1)
-    assert_eq(@recruiting_server.json_str(me_obj, "version", ""), "0.1.1")
+    assert_eq(@recruiting_server.json_str(me_obj, "version", ""), "0.1.2")
 
     let (r_dept, b_dept) = @http.get(
       "\{base_url}/api/dootask/departments",
