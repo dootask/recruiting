@@ -27,7 +27,7 @@ export function AnalyticsView({
 
   if (loading && !analytics) {
     return (
-      <div className="rc-safe-bottom flex-1 space-y-4 overflow-y-auto px-4 md:px-6">
+      <div className="rc-safe-bottom -mx-4 flex-1 space-y-4 overflow-y-auto px-4 md:-mx-6 md:px-6">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[1, 2, 3, 4].map((n) => (
             <div
@@ -49,7 +49,7 @@ export function AnalyticsView({
   const maxReached = Math.max(1, ...funnel.map((f) => f.reachedCount))
 
   return (
-    <div className="rc-safe-bottom flex-1 space-y-4 overflow-y-auto px-4 md:px-6">
+    <div className="rc-safe-bottom -mx-4 flex-1 space-y-4 overflow-y-auto px-4 md:-mx-6 md:px-6">
       {/* 顶部 4 张 KPI 卡片 */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-2xl bg-[var(--block)] p-4">

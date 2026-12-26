@@ -223,9 +223,9 @@ export function CandidatesView({
   const rejectedList = groupedByStage.rejected
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col">
       {/* 筛选与视图切换工具栏 */}
-      <div className="shrink-0 space-y-2 px-4 pb-3 md:px-6">
+      <div className="shrink-0 space-y-2 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           {/* 搜索框：与筛选按钮、视图切换轨统一高度（移动端 h-9 / 桌面 h-8） */}
           <div className="relative min-w-[160px] flex-1 md:max-w-xs">
@@ -405,7 +405,7 @@ export function CandidatesView({
       </div>
 
       {/* 主体内容区 */}
-      <div className="rc-safe-bottom flex-1 overflow-y-auto px-4 pt-0.5 md:px-6">
+      <div className="rc-safe-bottom -mx-4 flex-1 overflow-y-auto px-4 pt-0.5 md:-mx-6 md:px-6">
         {loading && candidates.length === 0 ? (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-6">
             {ACTIVE_STAGES.map((st) => (

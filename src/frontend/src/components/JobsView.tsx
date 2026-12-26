@@ -102,9 +102,9 @@ export function JobsView({
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col">
       {/* 顶部工具栏：移动端搜索独立占满第一行，第二行筛选胶囊与门户入口自动折行；桌面端保持单行等高 */}
-      <div className="shrink-0 px-4 pb-3 md:px-6">
+      <div className="shrink-0 pb-3">
         <div className="flex flex-col gap-2 md:flex-row md:items-center">
           <div className="relative w-full min-w-0 md:max-w-xs md:flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
@@ -167,7 +167,7 @@ export function JobsView({
       </div>
 
       {/* 职位卡片列表 */}
-      <div className="rc-safe-bottom flex-1 overflow-y-auto px-4 md:px-6">
+      <div className="rc-safe-bottom -mx-4 flex-1 overflow-y-auto px-4 md:-mx-6 md:px-6">
         {loading && jobs.length === 0 ? (
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
             {[1, 2, 3].map((n) => (

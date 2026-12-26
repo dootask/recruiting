@@ -233,19 +233,9 @@ export function RecruitingWorkbench() {
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[var(--canvas)]">
       {/* 通透无边框顶栏：左侧 28x28 主题绿图标 + 标题 + 桌面端分段 Tab，右侧主 CTA */}
-      <header
-        className="flex shrink-0 items-center gap-3 bg-transparent"
-        style={{
-          paddingTop: 'var(--capsule-top, 12px)',
-          paddingBottom: '10px',
-          paddingLeft: '16px',
-          paddingRight: 'var(--capsule-inset, 16px)',
-          minHeight:
-            'calc(var(--capsule-top, 12px) + var(--capsule-height, 30px) + 10px)',
-        }}
-      >
+      <header className="rc-header">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Briefcase className="h-4 w-4" />
             </span>
@@ -322,7 +312,7 @@ export function RecruitingWorkbench() {
       </header>
 
       {/* 移动端 <768px 一级 Tab 横排分段胶囊轨（外层透明无边框） */}
-      <div className="bg-transparent px-4 pb-1.5 md:hidden">
+      <div className="shrink-0 bg-transparent px-4 pt-0 pb-3 md:hidden">
         <div className="flex items-center gap-0.5 rounded-xl border border-border/40 bg-muted/80 p-0.5">
           {tabs.map((item) => {
             const active = tab === item.id
@@ -351,7 +341,7 @@ export function RecruitingWorkbench() {
       </div>
 
       {/* 一级视图切换区 */}
-      <main className="flex min-h-0 flex-1 flex-col overflow-hidden pt-4">
+      <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-4 pt-0 md:px-6 md:pt-4">
         {tab === 'candidates' && (
           <CandidatesView
             candidates={candidates}
