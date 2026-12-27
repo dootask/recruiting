@@ -3,7 +3,10 @@
 Keep jobs, resumes, interview feedback, and hiring decisions organized in one collaborative workspace.
 
 <!-- github-only-start -->
-![Recruiting & ATS Preview](docs/preview.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview_dark.png">
+  <img alt="Recruiting & ATS Preview" src="docs/preview.png">
+</picture>
 <!-- github-only-end -->
 
 ## Key Features

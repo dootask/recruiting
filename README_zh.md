@@ -3,7 +3,10 @@
 把散落在邮件和聊天群里的简历统一管理起来，从发布职位、筛选简历、安排面试到发放入职邀请全流程可视。
 
 <!-- github-only-start -->
-![招聘与面试管理界面预览](docs/preview.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview_dark.png">
+  <img alt="招聘与面试管理界面预览" src="docs/preview.png">
+</picture>
 <!-- github-only-end -->
 
 ## 核心功能
