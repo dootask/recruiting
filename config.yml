@@ -2,8 +2,8 @@ name:
   en: Recruiting & Hiring
   zh: 轻量招聘与面试看板
 description:
-  en: Lightweight team recruiting hub with job boards, candidate pipelines, interview scorecards, and offer tracking.
-  zh: 团队招聘与面试协作，支持职位发布、候选人看板、面试评分与入职流转。
+  en: Stop digging through emails for resumes—run openings, interviews, scorecards, and hires on one board.
+  zh: 收简历、约面试、填面评到入职都在一张看板推，告别邮件群里到处翻简历。
 author: kuaifan
 website: https://www.dootask.com/
 github: https://github.com/dootask/recruiting

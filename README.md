@@ -1,6 +1,6 @@
-# Recruiting & ATS
+# Recruiting & Hiring
 
-Keep jobs, resumes, interview feedback, and hiring decisions organized in one collaborative workspace.
+Stop hunting through email threads and chat folders for resumes. Publish open roles, collect applications, coordinate interviews, gather structured scorecards, and track hires from one shared pipeline.
 
 <!-- github-only-start -->
 <picture>
@@ -11,23 +11,23 @@ Keep jobs, resumes, interview feedback, and hiring decisions organized in one co
 
 ## Key Features
 
-- **Job Openings & Careers Page**: Manage active roles and publish a clean public careers page for direct applications.
-- **Visual Candidate Pipeline**: Move candidates smoothly from application through screening, interviews, and offers.
-- **Structured Interview Scorecards**: Schedule interviewers and capture clear ratings and feedback per round.
-- **Resume Storage & Talent Pool**: Keep candidate resumes organized and retain strong profiles for future openings.
-- **Hiring Analytics**: Monitor application volume, stage conversion, and time-to-hire across departments.
+- **Open Roles & Public Careers Portal**: Track headcount, departments, locations, and role status. Publish active openings to a login-free careers page or embed them on your website—applicants get a tracking code while internal owner details stay hidden, and job owners receive an instant DooTask alert on every new submission.
+- **Kanban & List Candidate Pipeline**: Move candidates cleanly from New through Screening, Interview 1, Interview 2, Offer, and Hired, with confirmation prompts on Offers and Rejections. Rejected candidates stay tucked away in an archive you can restore anytime a better role opens up.
+- **Protected Resume Previews**: Restricts uploads to PDF and Word files (up to 10 MB) and previews PDFs inside the candidate drawer via a 60-second one-time link instead of leaving private resumes on permanent addresses.
+- **Interview Scheduling & Structured Scorecards**: Pick DooTask teammates as interviewers to send chat notifications and create interview todos in one click. Each interviewer submits their own ratings across Role Skill, Communication, and Role Fit—plus a clear Strong Yes / Recommend / Undecided / No Hire verdict—notifying the job owner immediately.
+- **Hiring Analytics & Excel Export**: Monitor active openings, weekly interviews, offer conversion funnels, hired-vs-headcount progress per role, and candidate sources, with Excel export ready for HR handoff.
 
-## Ideal For
+## Who Uses It
 
-- HR Teams: run structured hiring workflows and a branded careers page
-- Hiring Managers: review resumes and submit interview feedback in one place
-- Growing Teams: build a reusable talent pool without losing track of candidates
+- **HR & Recruiting Teams**: Publish a clean careers portal and unify direct, referral, agency, and campus applicants in one place
+- **Hiring Managers & Interviewers**: Open resumes right from notifications and log clear, attributed feedback after every round
+- **Growing Teams**: Keep hiring progress visible across roles so strong candidates never slip through the cracks
 
-## Quick Start
+## Getting Started
 
-1. Create open positions in Jobs and optionally publish them to your public careers page.
-2. Collect direct applications or add referred candidates manually.
-3. Advance candidates across the pipeline, gather interview scorecards, and finalize offers.
+1. Open **Jobs** and click **New Job** to define the role, headcount, and hiring owner; copy the **Career Portal** link or embed snippet if you want public applications.
+2. Portal applications land automatically under **Candidates**; for referrals or agency profiles, click **Add Candidate** and attach their resume.
+3. Click any candidate card to preview their PDF resume, schedule interviewers, collect scorecards, advance them through Offer and Hired, and review progress under **Analytics**.
 
 <!-- github-only-start -->
 ---
