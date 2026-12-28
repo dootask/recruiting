@@ -179,7 +179,7 @@ const dict = {
     resumePolicyHint: 'Only .pdf / .doc / .docx up to 10MB',
     interviewsTitle: 'Interviews',
     scheduleInterview: 'Schedule Interview',
-    createTask: 'Create DooTask Todo',
+    createTask: 'Create Interview Todo',
     evaluationsTitle: 'Scorecards',
     submitEvaluation: 'Submit Scorecard',
     scoreSkill: 'Technical / Role Skill',

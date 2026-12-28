@@ -11,10 +11,10 @@ Stop hunting through email threads and chat folders for resumes. Publish open ro
 
 ## Key Features
 
-- **Open Roles & Public Careers Portal**: Track headcount, departments, locations, and role status. Publish active openings to a login-free careers page or embed them on your website—applicants get a tracking code while internal owner details stay hidden, and job owners receive an instant DooTask alert on every new submission.
+- **Open Roles & Public Careers Portal**: Track headcount, departments, locations, and role status. Publish active openings to a login-free careers page or embed them on your website—applicants get a tracking code while internal owner details stay hidden, and job owners receive an instant chat notification on every new submission.
 - **Kanban & List Candidate Pipeline**: Move candidates cleanly from New through Screening, Interview 1, Interview 2, Offer, and Hired, with confirmation prompts on Offers and Rejections. Rejected candidates stay tucked away in an archive you can restore anytime a better role opens up.
 - **Protected Resume Previews**: Restricts uploads to PDF and Word files (up to 10 MB) and previews PDFs inside the candidate drawer via a 60-second one-time link instead of leaving private resumes on permanent addresses.
-- **Interview Scheduling & Structured Scorecards**: Pick DooTask teammates as interviewers to send chat notifications and create interview todos in one click. Each interviewer submits their own ratings across Role Skill, Communication, and Role Fit—plus a clear Strong Yes / Recommend / Undecided / No Hire verdict—notifying the job owner immediately.
+- **Interview Scheduling & Structured Scorecards**: Pick team members as interviewers to send chat notifications and create interview todos in one click. Each interviewer submits their own ratings across Role Skill, Communication, and Role Fit—plus a clear Strong Yes / Recommend / Undecided / No Hire verdict—notifying the job owner immediately.
 - **Hiring Analytics & Excel Export**: Monitor active openings, weekly interviews, offer conversion funnels, hired-vs-headcount progress per role, and candidate sources, with Excel export ready for HR handoff.
 
 ## Who Uses It

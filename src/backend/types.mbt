@@ -1425,7 +1425,7 @@ pub fn build_sample_pdf_bytes(title : String, subtitle : String) -> Bytes {
   }
   let safe_title = clean(title)
   let safe_sub = clean(subtitle)
-  let content_stream = "BT\n/F1 18 Tf\n54 740 Td\n(\{safe_title}) Tj\n0 -28 Td\n/F1 12 Tf\n(\{safe_sub}) Tj\n0 -24 Td\n(Verified Resume PDF hosted securely via DooTask Recruiting 60s signed URL.) Tj\nET\n"
+  let content_stream = "BT\n/F1 18 Tf\n54 740 Td\n(\{safe_title}) Tj\n0 -28 Td\n/F1 12 Tf\n(\{safe_sub}) Tj\n0 -24 Td\n(Verified Resume PDF hosted securely via Recruiting 60s signed URL.) Tj\nET\n"
   let stream_len = @utf8.encode(content_stream).length()
   let objs = [
     "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",

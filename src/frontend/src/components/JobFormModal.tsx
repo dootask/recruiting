@@ -130,7 +130,7 @@ export function JobFormModal({
       max: 1,
     })
     if (picked === null) {
-      await showToast('info', '请在 DooTask 客户端内使用组织选人器')
+      await showToast('info', '请在工作台内使用组织选人器')
       return
     }
     if (picked[0]) setOwner(picked[0])
@@ -142,7 +142,7 @@ export function JobFormModal({
       max: 12,
     })
     if (picked === null) {
-      await showToast('info', '请在 DooTask 客户端内使用组织选人器')
+      await showToast('info', '请在工作台内使用组织选人器')
       return
     }
     setInterviewers(picked)

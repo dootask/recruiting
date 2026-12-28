@@ -648,7 +648,7 @@ pub fn Store::seed_if_empty(self : Store) -> Unit raise @plugin_kit.ApiFail {
 
     let desc1 = [
       "### 岗位职责",
-      "- 负责 DooTask 企业协作平台核心插件与工作台架构设计与研发落地；",
+      "- 负责企业协作平台核心应用与工作台架构设计与研发落地；",
       "- 主导 React / TypeScript 前端体验优化与后端微服务性能治理；",
       "- 推动工程质量、自动化测试与 DevOps 交付效率持续提升。",
       "",
@@ -923,7 +923,7 @@ pub fn Store::seed_if_empty(self : Store) -> Unit raise @plugin_kit.ApiFail {
       "job_demo_002",
       "产品一面",
       format_local_datetime_offset_days(now_ms, 1, hour=14, minute=30),
-      "https://meet.dootask.com/pm-round1",
+      "https://meet.example.com/pm-round1",
       "[1]",
       iv_hr,
       "scheduled",
@@ -953,7 +953,7 @@ pub fn Store::seed_if_empty(self : Store) -> Unit raise @plugin_kit.ApiFail {
       "job_demo_001",
       "技术复试",
       format_local_datetime_offset_days(now_ms, 0, hour=16, minute=0),
-      "https://meet.dootask.com/tech-round2",
+      "https://meet.example.com/tech-round2",
       "[1]",
       iv_tech,
       "scheduled",

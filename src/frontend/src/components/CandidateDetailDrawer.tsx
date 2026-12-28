@@ -258,7 +258,7 @@ export function CandidateDetailDrawer({
       max: 8,
     })
     if (picked === null) {
-      await showToast('info', '请在 DooTask 客户端内使用组织选人器')
+      await showToast('info', '请在工作台内使用组织选人器')
       return
     }
     setIvInterviewers(picked)
@@ -322,9 +322,9 @@ export function CandidateDetailDrawer({
       owner: ownerIds,
     })
     if (result === 'opened') {
-      await showToast('success', '已唤起 DooTask 新建面试待办任务')
+      await showToast('success', '已唤起新建面试待办任务')
     } else {
-      await showToast('info', '请在 DooTask 宿主内使用一键创建待办任务')
+      await showToast('info', '请在工作台内使用一键创建待办任务')
     }
   }
 
